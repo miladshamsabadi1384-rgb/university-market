@@ -1,3 +1,4 @@
+
 import { bindings, defineConfig, defineWorker } from "cf/config";
 
 export default defineConfig({
@@ -12,6 +13,9 @@ export default defineConfig({
     },
     env: {
       ASSETS: bindings.assets(),
+      VINEXT_KV_CACHE: bindings.kv({
+        id: "9d52ed87df954896ae5f9e25764890e3",
+      }),
     },
   }),
 });
