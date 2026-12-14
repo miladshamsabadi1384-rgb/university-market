@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import AuthStatus from "./components/AuthStatus";
 import { useState, useEffect } from "react";
 const categories = [
   { icon: "🎨", title: "هنر و صنایع دستی", count: "محصولات هنری" },
@@ -10,52 +11,20 @@ const categories = [
   { icon: "🏠", title: "لوازم کاربردی", count: "زندگی آسان‌تر" },
 ];
 
-const products = [
-  {
-    icon: "🎧",
-    title: "هدفون بی‌سیم",
-    slug: "wireless-headphone",
-    category: "دیجیتال",
-    price: "۸۹۰,۰۰۰",
-    oldPrice: "۱,۰۵۰,۰۰۰",
-    discount: "۱۵٪",
-    color: "from-zinc-200 to-zinc-100",
-    description: "هدفون بی‌سیم با طراحی زیبا و کیفیت صدای مناسب برای استفاده روزمره.",
-stock: 12,
-store: "فروشگاه نمونه دانشگاه",
-  },
-  {
-    icon: "📒",
-    title: "دفتر طراحی دست‌ساز",
-    slug: "handmade-sketchbook",
-    category: "هنر و صنایع دستی",
-    price: "۱۸۵,۰۰۰",
-    oldPrice: "",
-    discount: "",
-    color: "from-amber-100 to-orange-50",
-  },
-  {
-    icon: "🪴",
-    title: "گلدان دکوراتیو",
-    slug: "decorative-pot",
-    category: "محصولات دست‌ساز",
-    price: "۲۴۰,۰۰۰",
-    oldPrice: "۲۸۰,۰۰۰",
-    discount: "۱۴٪",
-    color: "from-green-100 to-emerald-50",
-  },
-  {
-    icon: "📖",
-    title: "مجموعه کتاب آموزشی",
-    slug: "educational-books",
-    category: "کتاب و آموزش",
-    price: "۳۲۰,۰۰۰",
-    oldPrice: "",
-    discount: "",
-    color: "from-blue-100 to-sky-50",
-  },
-];
-
+type Product = {
+  id: number;
+  icon: string | null;
+  title: string;
+  slug: string;
+  category: string;
+  price: number;
+  old_price: number | null;
+  discount: number;
+  color: string | null;
+  description: string | null;
+  stock: number;
+  store: string | null;
+};
 const stores = [
   { icon: "🎨", name: "هنرکده", description: "محصولات هنری و دست‌ساز", color: "bg-amber-50" },
   { icon: "💡", name: "تک‌استودیو", description: "خلاقیت و فناوری", color: "bg-blue-50" },
@@ -63,6 +32,29 @@ const stores = [
 ];
 
 export default function Home() {
+const [products, setProducts] = useState<Product[]>([]);
+const [isProductsLoading, setIsProductsLoading] = useState(true);
+const [productsError, setProductsError] = useState(false);
+useEffect(() => {
+  async function loadProducts() {
+    try {
+      const response = await fetch("/api/products");
+
+      if (!response.ok) {
+        throw new Error("خطا در دریافت محصولات");
+      }
+
+      const data = (await response.json()) as Product[];
+      setProducts(data);
+    } catch (error) {
+      console.error("Products Error:", error);
+    } finally {
+      setIsProductsLoading(false);
+    }
+  }
+
+  loadProducts();
+}, []);
     const [searchTerm, setSearchTerm] = useState("");
  const [selectedCategory, setSelectedCategory] = useState("همه");
  const [sortOrder, setSortOrder] = useState("default");
@@ -88,28 +80,16 @@ const addToCart = (title: string) => {
   return matchesSearch && matchesCategory;
 });
 const sortedProducts = [...filteredProducts].sort((a, b) => {
-  const toNumber = (value: string) =>
-    Number(
-      value
-        .replace(/[۰-۹]/g, (digit) =>
-          "۰۱۲۳۴۵۶۷۸۹".indexOf(digit).toString()
-        )
-        .replace(/[٠-٩]/g, (digit) =>
-          "٠١٢٣٤٥٦٧٨٩".indexOf(digit).toString()
-        )
-        .replace(/[^\d]/g, "")
-    );
-
   if (sortOrder === "cheap") {
-    return toNumber(a.price) - toNumber(b.price);
+    return a.price - b.price;
   }
 
   if (sortOrder === "expensive") {
-    return toNumber(b.price) - toNumber(a.price);
+    return b.price - a.price;
   }
 
   if (sortOrder === "discount") {
-    return toNumber(b.discount ?? "0") - toNumber(a.discount ?? "0");
+    return b.discount - a.discount;
   }
 
   return 0;
@@ -133,16 +113,7 @@ const cartItems = products
     quantity: cart.filter((title) => title === product.title).length,
   }));
 const totalPrice = cartItems.reduce((total, product) => {
-  const englishPrice = product.price
-    .replace(/[۰-۹]/g, (digit) =>
-      "۰۱۲۳۴۵۶۷۸۹".indexOf(digit).toString()
-    )
-    .replace(/[٠-٩]/g, (digit) =>
-      "٠١٢٣٤٥٦٧٨٩".indexOf(digit).toString()
-    )
-    .replace(/[,،]/g, "");
-
-  return total + Number(englishPrice) * product.quantity;
+  return total + product.price * product.quantity;
 }, 0);
 const favoriteItems = products.filter((product) =>
   favorites.includes(product.title)
@@ -177,6 +148,16 @@ useEffect(() => {
 useEffect(() => {
   if (!isDataLoaded) return;
 
+  const params = new URLSearchParams(window.location.search);
+
+  if (params.get("openCart") === "1") {
+    setIsCartOpen(true);
+    window.history.replaceState({}, "", "/");
+  }
+}, [isDataLoaded]);
+useEffect(() => {
+  if (!isDataLoaded) return;
+
 
    localStorage.setItem(
      "university-market-cart",
@@ -202,8 +183,8 @@ useEffect(() => {
         setCart(parsedCart.filter((item) => typeof item === "string"));
       }
     } catch (error) {
-      console.error("خطا در همگام‌سازی سبد خرید:", error);
-    }
+  console.error("خطا در همگام‌سازی سبد خرید:", error);
+}
   };
 
   // همگام‌سازی در لحظه بازگشت با دکمه Back مرورگر
@@ -350,12 +331,7 @@ useEffect(() => {
   <span className="mr-2 font-bold">{cart.length}</span>
 </button>
 
-  <button
-    type="button"
-    className="shrink-0 rounded-xl bg-[#171717] px-4 py-3 text-xs font-bold text-white transition hover:bg-[#B38B48] md:px-6 md:text-sm"
-  >
-    ورود / ثبت‌نام
-  </button>
+  <AuthStatus />
 </div>
 
         </div>
@@ -715,19 +691,27 @@ useEffect(() => {
   )}
 </div>
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {filteredProducts.length === 0 && (
+          {productsError ? (
+  <p className="col-span-full py-10 text-center text-red-500">
+    دریافت محصولات با خطا مواجه شد. لطفاً صفحه را دوباره بارگذاری کن.
+  </p>
+) : isProductsLoading ? (
+  <p className="col-span-full py-10 text-center text-gray-500">
+    در حال دریافت محصولات...
+  </p>
+) : filteredProducts.length === 0 ? (
   <p className="col-span-full py-10 text-center text-gray-500">
     محصولی با این مشخصات پیدا نشد!
   </p>
-)}
+) : null}
             {sortedProducts.map((product) => (
               <article key={product.title} className="group overflow-hidden rounded-2xl border border-[#EAEAEA] bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl">
                 <div className={`relative flex h-56 items-center justify-center bg-gradient-to-br ${product.color}`}>
-                  {product.discount && (
-                    <span className="absolute right-4 top-4 rounded-lg bg-[#B38B48] px-3 py-1.5 text-xs font-black text-white">
-                      {product.discount} تخفیف
-                    </span>
-                  )}
+                  {product.discount > 0 && (
+  <span className="absolute right-4 top-4 rounded-lg bg-[#B38B48] px-3 py-1.5 text-xs font-black text-white">
+    {new Intl.NumberFormat("fa-IR").format(product.discount)}٪ تخفیف
+  </span>
+)}
                   <span className="text-8xl transition duration-300 group-hover:scale-110">{product.icon}</span>
                   <button
   type="button"
@@ -749,10 +733,16 @@ useEffect(() => {
 
                   <div className="mt-6 flex items-end justify-between gap-2">
                     <div className="mt-6 flex flex-col gap-3">
-                      {product.oldPrice && (
-                        <p className="mb-1 text-xs text-gray-400 line-through">{product.oldPrice} تومان</p>
-                      )}
-                      <p className="text-base font-black">{product.price} <span className="text-xs font-medium text-gray-500">تومان</span></p>
+                     {product.old_price && (
+  <p className="mb-1 text-xs text-gray-400 line-through">
+    {new Intl.NumberFormat("fa-IR").format(product.old_price)} تومان
+  </p>
+)}
+
+<p className="text-base font-black">
+  {new Intl.NumberFormat("fa-IR").format(product.price)}
+  <span className="text-xs font-medium text-gray-500"> تومان</span>
+</p>
                     </div>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -782,7 +772,9 @@ useEffect(() => {
               </article>
             ))}
           </div>
-          <p className="mt-6 text-center text-xs text-gray-500">محصولات و قیمت‌های این بخش صرفاً نمونه نمایشی هستند.</p>
+          <p className="mt-6 text-center text-xs text-gray-500">
+  محصولات ثبت‌شده در بازارچه دانشجویی
+</p>
         </div>
       </section>
 
@@ -912,25 +904,25 @@ useEffect(() => {
   </span>
 </div>
       <div className="mt-5">
-  {quickViewProduct.oldPrice && (
+  {quickViewProduct.old_price && (
     <div className="flex items-center gap-3">
       <span className="text-sm text-gray-400 line-through">
-        {quickViewProduct.oldPrice} تومان
+        {new Intl.NumberFormat("fa-IR").format(quickViewProduct.old_price)} تومان
       </span>
-      {quickViewProduct.discount && (
+
+      {quickViewProduct.discount > 0 && (
         <span className="rounded-lg bg-red-100 px-2 py-1 text-xs font-bold text-red-600">
-          {quickViewProduct.discount} تخفیف
+          {new Intl.NumberFormat("fa-IR").format(quickViewProduct.discount)}٪ تخفیف
         </span>
       )}
     </div>
   )}
 
   <p className="mt-2 text-2xl font-black">
-    {quickViewProduct.price}
+    {new Intl.NumberFormat("fa-IR").format(quickViewProduct.price)}
     <span className="mr-1 text-sm font-medium text-gray-500">تومان</span>
   </p>
 </div>
-
       <div className="mt-6 grid grid-cols-2 gap-3">
         <button
           type="button"

@@ -1,4 +1,3 @@
-
 import { bindings, defineConfig, defineWorker } from "cf/config";
 
 export default defineConfig({
@@ -12,7 +11,10 @@ export default defineConfig({
       runWorkerFirst: ["/*", "!/_next/static/*", "!/*/_next/static/*"],
     },
     env: {
-      ASSETS: bindings.assets(),
+      DB: bindings.d1({
+  name: "university-market-db",
+  id: "d6309084-0fa3-4d40-b5ae-e4a64ac6087d",
+}),
       VINEXT_KV_CACHE: bindings.kv({
         id: "9d52ed87df954896ae5f9e25764890e3",
       }),
