@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import AuthStatus from "./components/AuthStatus";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 const categories = [
   { icon: "🎨", title: "هنر و صنایع دستی", count: "محصولات هنری" },
   { icon: "💻", title: "دیجیتال و فناوری", count: "ابزار و لوازم" },
@@ -56,6 +56,69 @@ useEffect(() => {
   loadProducts();
 }, []);
     const [searchTerm, setSearchTerm] = useState("");
+    const [isSearchOpen, setIsSearchOpen] = useState(false);
+    const desktopSearchRef = useRef<HTMLDivElement>(null);
+
+useEffect(() => {
+  const handleOutsideClick = (event: PointerEvent) => {
+    if (!window.matchMedia("(min-width: 768px)").matches) return;
+
+    if (
+      desktopSearchRef.current &&
+      !desktopSearchRef.current.contains(event.target as Node)
+    ) {
+      setIsSearchOpen(false);
+    }
+  };
+
+  document.addEventListener("pointerdown", handleOutsideClick);
+
+  return () => {
+    document.removeEventListener("pointerdown", handleOutsideClick);
+  };
+}, []);
+const [recentSearches, setRecentSearches] = useState<string[]>([]);
+
+const popularSearches = [
+  "لوازم دیجیتال",
+  "صنایع دستی",
+  "کتاب و جزوه",
+  "پوشاک و اکسسوری",
+  "محصولات دست‌ساز",
+];
+
+const submitSearch = (value: string) => {
+  const query = value.trim();
+  if (!query) return;
+
+  const updatedSearches = [
+    query,
+    ...recentSearches.filter((item) => item !== query),
+  ].slice(0, 8);
+
+  setSearchTerm(query);
+  setRecentSearches(updatedSearches);
+
+  localStorage.setItem(
+    "university-market-searches",
+    JSON.stringify(updatedSearches)
+  );
+
+  setIsSearchOpen(false);
+};
+useEffect(() => {
+  const savedSearches = localStorage.getItem(
+    "university-market-searches"
+  );
+
+  if (savedSearches) {
+    try {
+      setRecentSearches(JSON.parse(savedSearches));
+    } catch {
+      setRecentSearches([]);
+    }
+  }
+}, []);
  const [selectedCategory, setSelectedCategory] = useState("همه");
  const [sortOrder, setSortOrder] = useState("default");
  const [quickViewProduct, setQuickViewProduct] = useState<
@@ -65,9 +128,20 @@ useEffect(() => {
  const [isCartOpen, setIsCartOpen] = useState(false);
  const [isFavoritesOpen, setIsFavoritesOpen] = useState(false);
 const [isDataLoaded, setIsDataLoaded] = useState(false);
+const [addedProduct, setAddedProduct] = useState("");
 const addToCart = (title: string) => {
   setCart((previous) => [...previous, title]);
+  setAddedProduct(title);
 };
+useEffect(() => {
+  if (!addedProduct) return;
+
+  const timer = setTimeout(() => {
+    setAddedProduct("");
+  }, 2500);
+
+  return () => clearTimeout(timer);
+}, [addedProduct]);
   const filteredProducts = products.filter((product) => {
   const matchesSearch = `${product.title} ${product.category}`
     .toLowerCase()
@@ -213,129 +287,393 @@ useEffect(() => {
   return (
     <main dir="rtl" className="min-h-screen overflow-hidden bg-white text-[#171717]">
 
-      {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-[#EAEAEA] bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-5 px-5 py-5">
+      
+{/* Header */}
+<header className="sticky top-0 z-50 border-b border-[#EAEAEA] bg-white/95 backdrop-blur">
+  <div className="mx-auto max-w-7xl px-4 py-3 md:px-5 md:py-4">
 
-          <a href="#" className="shrink-0 text-xl font-black md:text-2xl">
-            بازارچه <span className="text-[#B38B48]">دانشگاه</span>
-          </a>
+    {/* ردیف اول: لوگو، جست‌وجو و امکانات کاربری */}
+    <div className="flex flex-wrap items-center justify-between gap-2 md:flex-nowrap md:gap-5">
 
-          <nav className="hidden items-center gap-8 text-sm font-medium text-[#555] lg:flex">
-            <a href="#" className="text-[#B38B48]">صفحه اصلی</a>
-            <div className="group relative">
-  <button
-    type="button"
-    className="flex items-center gap-2 transition hover:text-[#B38B48]"
-  >
-    دسته‌بندی‌ها
-    <span className="text-xs transition group-hover:rotate-180">⌄</span>
-    
-  </button>
+      {/* لوگو */}
+      <div className="order-1 flex w-full items-center justify-start bg-transparent md:order-none md:w-auto">
+        <a href="#" className="shrink-0 bg-transparent text-lg font-black md:text-2xl">
+          بازارچه <span className="text-[#B38B48]">دانشگاه</span>
+        </a>
+      </div>
 
-  <div className="invisible absolute right-0 top-full z-50 w-56 translate-y-2 rounded-xl border border-[#EAEAEA] bg-white p-2 opacity-0 shadow-xl transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
-    <button
-  type="button"
-  onClick={() => {
-    setSelectedCategory("همه");
-    document.getElementById("products")?.scrollIntoView({
-      behavior: "smooth",
-    });
-  }}
-  className="block w-full rounded-lg px-4 py-3 text-right transition hover:bg-[#F8F5EF] hover:text-[#B38B48]"
->
-  🛍️ همه محصولات
-</button>
-   <button
-  type="button"
-  onClick={() => {
-    setSelectedCategory("هنر و صنایع دستی");
-    document.getElementById("products")?.scrollIntoView({
-      behavior: "smooth",
-    });
-  }}
-  className="block w-full rounded-lg px-4 py-3 text-right transition hover:bg-[#F8F5EF] hover:text-[#B38B48]"
->
-  🎨 هنر و صنایع دستی
-</button>
-    <button
-  type="button"
-  onClick={() => {
-    setSelectedCategory("دیجیتال");
-    document.getElementById("products")?.scrollIntoView({
-      behavior: "smooth",
-    });
-  }}
-  className="block w-full rounded-lg px-4 py-3 text-right transition hover:bg-[#F8F5EF] hover:text-[#B38B48]"
->
-  💻 دیجیتال و فناوری
-</button>
-   <button
-  type="button"
-  onClick={() => {
-    setSelectedCategory("کتاب و آموزش");
-    document.getElementById("products")?.scrollIntoView({
-      behavior: "smooth",
-    });
-  }}
-  className="block w-full rounded-lg px-4 py-3 text-right transition hover:bg-[#F8F5EF] hover:text-[#B38B48]"
->
-  📚 کتاب و آموزش
-</button>
-    <button
-  type="button"
-  onClick={() => {
-    setSelectedCategory("محصولات دست‌ساز");
-    document.getElementById("products")?.scrollIntoView({
-      behavior: "smooth",
-    });
-  }}
-  className="block w-full rounded-lg px-4 py-3 text-right transition hover:bg-[#F8F5EF] hover:text-[#B38B48]"
->
-  🧵 محصولات دست‌ساز
-</button>
-  </div>
-</div>
-            <a href="#products" className="transition hover:text-[#B38B48]">محصولات</a>
-            <a href="#stores" className="transition hover:text-[#B38B48]">فروشگاه‌ها</a>
-            <a href="#about" className="transition hover:text-[#B38B48]">درباره ما</a>
-          </nav>
-
-          <div className="flex items-center gap-3">
-  <button
-  type="button"
-  onClick={() => setIsFavoritesOpen(true)}
-  className="rounded-xl border border-[#EAEAEA] px-4 py-3 text-sm transition hover:border-red-400"
->
-  <span className="text-red-500">♥</span>
-  <span className="mr-2 font-bold">{favorites.length}</span>
-</button>
-  <button
-  type="button"
-  onClick={() => {
-  const savedCart = localStorage.getItem("university-market-cart");
-
-  if (savedCart) {
-    const parsedCart = JSON.parse(savedCart);
-
-    if (Array.isArray(parsedCart)) {
-      setCart(parsedCart);
-    }
-  }
-
-  setIsCartOpen(true);
-}}
-  className="rounded-xl border border-[#EAEAEA] px-4 py-3 text-sm transition hover:border-[#B38B48]"
->
-  <span>🛒</span>
-  <span className="mr-2 font-bold">{cart.length}</span>
-</button>
-
-  <AuthStatus />
-</div>
-
+      {/* جست‌وجوی دسکتاپ */}
+      <div
+        ref={desktopSearchRef}
+        className="relative hidden min-w-0 max-w-xl flex-1 md:block"
+      >
+        <div className="flex items-center gap-3 rounded-full border border-[#EAEAEA] bg-[#FAFAFA] px-4 py-3">
+          <span className="text-xl text-gray-400">⌕</span>
+          <input
+            type="text"
+            value={searchTerm}
+            onFocus={() => setIsSearchOpen(true)}
+            onChange={(event) => setSearchTerm(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === "Enter") submitSearch(searchTerm);
+              if (event.key === "Escape") setIsSearchOpen(false);
+            }}
+            placeholder="جست‌وجوی محصولات بازارچه..."
+            className="w-full bg-transparent text-sm outline-none"
+          />
+          {searchTerm && (
+            <button
+              onClick={() => setSearchTerm("")}
+              className="text-xl text-gray-400"
+            >
+              ×
+            </button>
+          )}
         </div>
-      </header>
+
+        {isSearchOpen && (
+          <div className="absolute right-0 top-full z-[200] mt-2 w-full min-w-[360px] rounded-2xl border border-[#EAEAEA] bg-white p-5 shadow-xl">
+            <div className="mb-5">
+              <div className="mb-3 flex items-center justify-between">
+                <h3 className="text-sm font-bold text-gray-800">
+                  جست‌وجوهای اخیر
+                </h3>
+                {recentSearches.length > 0 && (
+                  <button
+                    onClick={() => {
+                      setRecentSearches([]);
+                      localStorage.removeItem("university-market-searches");
+                    }}
+                    className="text-xs text-red-500"
+                  >
+                    پاک کردن تاریخچه
+                  </button>
+                )}
+              </div>
+
+              {recentSearches.length > 0 ? (
+                <div className="flex flex-wrap gap-2">
+                  {recentSearches.map((item, index) => (
+                    <button
+                      key={index}
+                      onClick={() => submitSearch(item)}
+                      className="rounded-full bg-gray-100 px-3 py-2 text-xs text-gray-700 hover:bg-[#F5EBD8]"
+                    >
+                      ↶ {item}
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-xs text-gray-400">
+                  هنوز جست‌وجویی انجام نداده‌اید.
+                </p>
+              )}
+            </div>
+
+            <div className="border-t border-gray-100 pt-4">
+              <h3 className="mb-3 text-sm font-bold text-gray-800">
+                جست‌وجوهای پرطرفدار
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {popularSearches.map((item, index) => (
+                  <button
+                    key={index}
+                    onClick={() => submitSearch(item)}
+                    className="rounded-full border border-gray-200 px-3 py-2 text-xs text-gray-600 hover:border-[#B38B48] hover:bg-[#FAF6EF]"
+                  >
+                    🔥 {item}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* جست‌وجوی موبایل */}
+      <div className="order-3 flex w-full min-w-full flex-1 items-center gap-3 rounded-full border border-[#EAEAEA] bg-[#F7F5F1] px-4 py-2 md:hidden">
+        <span className="text-xl text-[#B38B48]">⌕</span>
+        <input
+          type="text"
+          value={searchTerm}
+          onFocus={() => setIsSearchOpen(true)}
+          onChange={(event) => setSearchTerm(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") submitSearch(searchTerm);
+            if (event.key === "Escape") setIsSearchOpen(false);
+          }}
+          placeholder="جست‌وجوی محصولات بازارچه..."
+          className="w-full min-w-0 bg-transparent text-sm outline-none placeholder:text-gray-400"
+        />
+        {searchTerm && (
+          <button
+            type="button"
+            onClick={() => setSearchTerm("")}
+            className="text-lg text-gray-400 hover:text-black"
+          >
+            ×
+          </button>
+        )}
+      </div>
+
+      {/* امکانات کاربری دسکتاپ */}
+      <div className="hidden items-center gap-3 md:flex">
+        <button
+          type="button"
+          onClick={() => setIsFavoritesOpen(true)}
+          className="rounded-xl border border-[#EAEAEA] px-4 py-3 text-sm transition hover:border-red-400"
+        >
+          <span className="text-red-500">♥</span>
+          <span className="mr-2 font-bold">{favorites.length}</span>
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            const savedCart = localStorage.getItem("university-market-cart");
+            if (savedCart) {
+              const parsedCart = JSON.parse(savedCart);
+              if (Array.isArray(parsedCart)) {
+                setCart(parsedCart);
+              }
+            }
+            setIsCartOpen(true);
+          }}
+          className="rounded-xl border border-[#EAEAEA] px-4 py-3 text-sm transition hover:border-[#B38B48]"
+        >
+          <span>🛒</span>
+          <span className="mr-2 font-bold">{cart.length}</span>
+        </button>
+
+        <div className="hidden md:block">
+          <AuthStatus />
+        </div>
+      </div>
+    </div>
+
+    {/* ردیف دوم: منوی دسکتاپ */}
+    <nav className="mt-4 hidden items-center gap-8 border-t border-[#F0F0F0] pt-4 text-sm font-medium text-[#555] lg:flex">
+      <a href="#" className="text-[#B38B48] transition hover:text-[#B38B48]">
+        صفحه اصلی
+      </a>
+
+      <div className="group relative">
+        <button
+          type="button"
+          className="flex items-center gap-2 transition hover:text-[#B38B48]"
+        >
+          دسته‌بندی‌ها
+          <span className="text-xs transition group-hover:rotate-180">⌄</span>
+        </button>
+
+        <div className="invisible absolute right-0 top-full z-50 w-[620px] translate-y-3 rounded-2xl border border-[#EAEAEA] bg-white p-5 opacity-0 shadow-2xl transition-all duration-200 group-hover:visible group-hover:translate-y-0 group-hover:opacity-100">
+          <div className="mb-4 flex items-center justify-between border-b border-[#EAEAEA] pb-4">
+            <div>
+              <h3 className="font-black text-[#171717]">دسته‌بندی محصولات</h3>
+              <p className="mt-1 text-xs text-gray-400">
+                محصول مورد علاقه‌ات رو پیدا کن
+              </p>
+            </div>
+            <span className="text-2xl text-[#B38B48]">✦</span>
+          </div>
+
+          <div className="grid grid-cols-3 gap-3">
+            {categories.map((category) => (
+              <button
+                key={category.title}
+                type="button"
+                onClick={() => {
+                  setSelectedCategory(
+                    category.title === "دیجیتال و فناوری"
+                      ? "دیجیتال"
+                      : category.title
+                  );
+                  document.getElementById("products")?.scrollIntoView({
+                    behavior: "smooth",
+                  });
+                }}
+                className="rounded-xl border border-transparent p-4 text-right transition hover:border-[#B38B48]/30 hover:bg-[#F7F5F1]"
+              >
+                <span className="text-2xl">{category.icon}</span>
+                <p className="mt-3 text-xs font-black text-[#171717]">
+                  {category.title}
+                </p>
+                <p className="mt-1 text-[10px] text-gray-400">
+                  {category.count}
+                </p>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <a href="#products" className="transition hover:text-[#B38B48]">
+        محصولات
+      </a>
+      <a href="#stores" className="transition hover:text-[#B38B48]">
+        فروشگاه‌ها
+      </a>
+      <a href="#about" className="transition hover:text-[#B38B48]">
+        درباره ما
+      </a>
+    </nav>
+
+  </div>
+</header>
+
+      {isSearchOpen && (
+  <div className="fixed inset-0 z-[200] flex flex-col bg-white md:hidden">
+
+    {/* نوار جست‌وجو */}
+    <div className="flex items-center gap-3 border-b border-gray-100 px-4 py-4">
+      <button
+        type="button"
+        onClick={() => setIsSearchOpen(false)}
+        className="shrink-0 text-2xl text-gray-600"
+      >
+        ←
+      </button>
+
+      <div className="flex flex-1 items-center gap-2 rounded-xl bg-[#F7F5F1] px-3 py-3">
+        <span className="text-xl text-[#B38B48]">⌕</span>
+
+        <input
+          autoFocus
+          type="text"
+          value={searchTerm}
+          onChange={(event) => setSearchTerm(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === "Enter") submitSearch(searchTerm);
+            if (event.key === "Escape") setIsSearchOpen(false);
+          }}
+          placeholder="جست‌وجوی محصولات بازارچه..."
+          className="w-full bg-transparent text-sm outline-none"
+        />
+
+        {searchTerm && (
+          <button
+            type="button"
+            onClick={() => setSearchTerm("")}
+            className="text-xl text-gray-400"
+          >
+            ×
+          </button>
+        )}
+      </div>
+    </div>
+
+    {/* محتوای جست‌وجو */}
+    <div className="flex-1 overflow-y-auto p-5">
+
+      <div className="mb-7">
+        <div className="mb-4 flex items-center justify-between">
+          <h3 className="font-bold text-gray-800">جست‌وجوهای اخیر</h3>
+
+          {recentSearches.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                setRecentSearches([]);
+                localStorage.removeItem("university-market-searches");
+              }}
+              className="text-xs text-red-500"
+            >
+              پاک کردن تاریخچه
+            </button>
+          )}
+        </div>
+
+        {recentSearches.length > 0 ? (
+          <div className="flex flex-wrap gap-2">
+            {recentSearches.map((item, index) => (
+              <button
+                key={index}
+                type="button"
+                onClick={() => submitSearch(item)}
+                className="rounded-full bg-gray-100 px-4 py-2.5 text-sm text-gray-700"
+              >
+                ↶ {item}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <p className="text-sm text-gray-400">
+            هنوز جست‌وجویی انجام نداده‌اید.
+          </p>
+        )}
+      </div>
+
+      <div className="border-t border-gray-100 pt-5">
+        <h3 className="mb-4 font-bold text-gray-800">
+          جست‌وجوهای پرطرفدار
+        </h3>
+
+        <div className="flex flex-wrap gap-2">
+          {popularSearches.map((item, index) => (
+            <button
+              key={index}
+              type="button"
+              onClick={() => submitSearch(item)}
+              className="rounded-full border border-gray-200 px-4 py-2.5 text-sm text-gray-600"
+            >
+              🔥 {item}
+            </button>
+          ))}
+        </div>
+      </div>
+
+    </div>
+  </div>
+)}
+
+{/* Mobile Bottom Navigation */}
+
+{/* Mobile Bottom Navigation */}
+<nav className="fixed bottom-3 left-3 right-3 z-[100] rounded-[24px] border border-[#EAEAEA] bg-white/95 px-2 pt-2 shadow-[0_8px_35px_rgba(0,0,0,0.12)] backdrop-blur-xl md:hidden">
+  <div className="mx-auto grid max-w-lg grid-cols-5">
+
+    <a href="#" className="mx-1 flex flex-col items-center gap-1 rounded-2xl bg-[#B38B48]/10 py-2 text-[#B38B48]">
+  <span className="text-xl">⌂</span>
+  <span className="text-[10px] font-black">خانه</span>
+</a>
+
+    <button
+      type="button"
+      onClick={() => document.getElementById("categories")?.scrollIntoView({ behavior: "smooth" })}
+      className="flex flex-col items-center gap-1 rounded-2xl py-2 transition-colors hover:bg-[#F7F5F1]"
+    >
+      <span className="text-xl">▦</span>
+      <span className="text-[10px]">دسته‌بندی‌ها</span>
+    </button>
+
+    <button
+      type="button"
+      onClick={() => setIsCartOpen(true)}
+      className="flex flex-col items-center gap-1 rounded-2xl py-2 transition-colors hover:bg-[#F7F5F1]"
+    >
+      <span className="text-xl">🛒</span>
+      <span className="text-[10px]">سبد خرید</span>
+    </button>
+
+    <button
+      type="button"
+      onClick={() => setIsFavoritesOpen(true)}
+      className="flex flex-col items-center gap-1 rounded-2xl py-2 transition-colors hover:bg-[#F7F5F1]"
+    >
+      <span className="text-xl">♥</span>
+      <span className="text-[10px]">علاقه‌مندی</span>
+    </button>
+
+    <a href="/login" className="flex flex-col items-center gap-1 rounded-2xl py-2 text-[#777]">
+      <span className="text-xl">♙</span>
+      <span className="text-[10px]">حساب من</span>
+    </a>
+
+  </div>
+  <div className="h-[env(safe-area-inset-bottom)]" />
+</nav>
+
+
 {isCartOpen && (
   <div className="fixed inset-0 z-[100] flex justify-end bg-black/40">
     <div className="h-full w-full max-w-md overflow-y-auto bg-white p-6 shadow-2xl">
@@ -576,31 +914,7 @@ useEffect(() => {
       </section>
 
       {/* Search */}
-      <section className="relative z-10 mx-auto -mt-7 max-w-4xl px-5">
-        <div className="flex items-center gap-3 rounded-2xl border border-[#EAEAEA] bg-white p-3 shadow-xl">
-          <span className="pr-3 text-2xl text-[#B38B48]">⌕</span>
-          <input
-  type="text"
-  value={searchTerm}
-  onChange={(event) => setSearchTerm(event.target.value)}
-  placeholder="دنبال چه محصولی می‌گردی؟"
-  className="min-w-0 flex-1 bg-transparent py-3 text-sm outline-none placeholder:text-gray-400"
-/>
-{searchTerm && (
-  <button
-    type="button"
-    onClick={() => setSearchTerm("")}
-    className="rounded-full px-3 py-2 text-lg text-gray-400 transition hover:bg-gray-100 hover:text-black"
-    aria-label="پاک کردن جست‌وجو"
-  >
-    ×
-  </button>
-)}
-          <button type="button" className="rounded-xl bg-[#171717] px-6 py-3 text-sm font-bold text-white transition hover:bg-[#B38B48]">
-            جست‌وجو
-          </button>
-        </div>
-      </section>
+     
 
       {/* Categories */}
       <section id="categories" className="mx-auto max-w-7xl px-6 py-24">
@@ -945,6 +1259,26 @@ useEffect(() => {
     </div>
   </div>
 )}
+{addedProduct && (
+  <div className="fixed bottom-6 left-6 z-[9999] animate-in slide-in-from-bottom-4 fade-in duration-300">
+    <div className="flex items-center gap-3 rounded-2xl border border-[#B38B48]/30 bg-white px-5 py-4 shadow-xl">
+      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#B38B48]/15 text-[#B38B48] text-xl">
+        ✓
+      </div>
+
+      <div>
+        <p className="font-bold text-[#171717]">
+          به سبد خرید اضافه شد
+        </p>
+        <p className="mt-1 text-sm text-[#777]">
+          {addedProduct}
+        </p>
+      </div>
+    </div>
+  </div>
+)}
+<div className="h-24 md:hidden" />
     </main>
+    
   );
 }

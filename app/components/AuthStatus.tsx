@@ -12,7 +12,7 @@ type User = {
 };
 
 export default function AuthStatus() {
-    const router = useRouter();
+  const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
   const [loggingOut, setLoggingOut] = useState(false);
@@ -29,10 +29,10 @@ export default function AuthStatus() {
         };
 
         if (!response.ok) {
-  throw new Error("Auth check failed");
-}
+          throw new Error("Auth check failed");
+        }
 
-setUser(data.user);
+        setUser(data.user);
       } catch (error) {
         console.error("Auth Status Error:", error);
       } finally {
@@ -48,12 +48,12 @@ setUser(data.user);
 
     try {
       const response = await fetch("/api/auth/logout", {
-  method: "POST",
-  headers: {
-    "Content-Type": "application/json",
-  },
-  body: JSON.stringify({}),
-});
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({}),
+      });
 
       if (!response.ok) {
         throw new Error("Logout failed");
@@ -79,15 +79,16 @@ setUser(data.user);
 
   if (user) {
     return (
-      <div className="flex items-center gap-3">
-        <span className="text-sm font-medium text-gray-700">
+      <div className="flex items-center gap-2">
+        <span className="hidden text-sm font-bold text-[#171717] sm:block">
           سلام، {user.name}
         </span>
 
         <button
+          type="button"
           onClick={handleLogout}
           disabled={loggingOut}
-          className="rounded-xl border border-red-200 px-4 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:opacity-50"
+          className="rounded-xl border border-[#B38B48]/40 px-4 py-2.5 text-sm font-bold text-[#B38B48] transition hover:bg-[#B38B48] hover:text-white disabled:opacity-50"
         >
           {loggingOut ? "در حال خروج..." : "خروج"}
         </button>
@@ -95,21 +96,21 @@ setUser(data.user);
     );
   }
 
-  return (
-    <div className="flex items-center gap-2">
-      <Link
-        href="/login"
-        className="rounded-xl px-4 py-2 text-sm font-medium text-gray-700 transition hover:bg-gray-100"
-      >
-        ورود
-      </Link>
+ return (
+  <div className="flex items-center gap-2">
+    <Link
+      href="/login"
+      className="rounded-xl border border-[#B38B48]/50 px-4 py-2.5 text-sm font-bold text-[#171717] transition hover:bg-[#F7F5F1]"
+    >
+      ورود
+    </Link>
 
-      <Link
-        href="/register"
-        className="rounded-xl bg-orange-500 px-4 py-2 text-sm font-bold text-white transition hover:bg-orange-600"
-      >
-        ثبت‌نام
-      </Link>
-    </div>
-  );
+    <Link
+      href="/register"
+      className="rounded-xl bg-[#B38B48] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#98733B]"
+    >
+      ثبت‌نام
+    </Link>
+  </div>
+);
 }
