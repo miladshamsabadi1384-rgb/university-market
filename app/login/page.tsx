@@ -49,37 +49,37 @@ export default function LoginPage() {
   return (
     <main
       dir="rtl"
-      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F7F5F1] px-4 py-12"
+      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F4FBFD] px-4 py-12"
     >
-      <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-[#B38B48]/10 blur-3xl" />
-      <div className="absolute -bottom-32 -left-32 h-80 w-80 rounded-full bg-[#B38B48]/10 blur-3xl" />
+      <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-[#60C1E5]/20 blur-3xl" />
+      <div className="absolute -bottom-32 -left-32 h-80 w-80 rounded-full bg-[#005A9C]/10 blur-3xl" />
 
       <div className="relative w-full max-w-md">
         <Link
           href="/"
-          className="mb-8 block text-center text-2xl font-black text-[#171717]"
+          className="mb-8 block text-center text-2xl font-black text-[#1B365D] transition hover:text-[#005A9C]"
         >
-          بازارچه <span className="text-[#B38B48]">دانشگاه</span>
+          بازارچه <span className="text-[#005A9C]">دانشگاه</span>
         </Link>
 
-        <div className="rounded-3xl border border-[#EAEAEA] bg-white p-7 shadow-xl shadow-black/5 sm:p-9">
+        <div className="rounded-3xl border border-[#A0E0EF] bg-white p-7 shadow-xl shadow-[#1B365D]/5 sm:p-9">
           <div className="mb-8 text-center">
-            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#B38B48]/20 bg-[#F7F5F1] text-3xl">
+            <div className="mx-auto mb-5 flex h-16 w-16 items-center justify-center rounded-2xl border border-[#60C1E5]/40 bg-[#A0E0EF]/30 text-3xl">
               👋
             </div>
 
-            <h1 className="text-2xl font-black text-[#171717]">
+            <h1 className="text-2xl font-black text-[#1B365D]">
               ورود به حساب کاربری
             </h1>
 
-            <p className="mt-3 text-sm leading-7 text-[#777]">
+            <p className="mt-3 text-sm leading-7 text-[#526B84]">
               خوش برگشتی! وارد بازارچه دانشجویی شو.
             </p>
           </div>
 
           <form onSubmit={handleLogin} className="space-y-5">
             <div>
-              <label className="mb-2 block text-sm font-bold text-[#333]">
+              <label className="mb-2 block text-sm font-bold text-[#1B365D]">
                 شماره موبایل
               </label>
               <input
@@ -90,12 +90,12 @@ export default function LoginPage() {
                 placeholder="09123456789"
                 required
                 maxLength={11}
-                className="w-full rounded-xl border border-[#EAEAEA] bg-[#FAFAFA] px-4 py-3.5 text-sm text-[#171717] outline-none transition placeholder:text-gray-400 focus:border-[#B38B48] focus:bg-white focus:ring-2 focus:ring-[#B38B48]/10"
+                className="w-full rounded-xl border border-[#A0E0EF] bg-[#F4FBFD] px-4 py-3.5 text-sm text-[#1B365D] outline-none transition placeholder:text-[#8AA3B8] focus:border-[#005A9C] focus:bg-white focus:ring-2 focus:ring-[#60C1E5]/30"
               />
             </div>
 
             <div>
-              <label className="mb-2 block text-sm font-bold text-[#333]">
+              <label className="mb-2 block text-sm font-bold text-[#1B365D]">
                 رمز عبور
               </label>
               <input
@@ -105,7 +105,7 @@ export default function LoginPage() {
                 placeholder="رمز عبور خود را وارد کن"
                 required
                 maxLength={128}
-                className="w-full rounded-xl border border-[#EAEAEA] bg-[#FAFAFA] px-4 py-3.5 text-sm text-[#171717] outline-none transition placeholder:text-gray-400 focus:border-[#B38B48] focus:bg-white focus:ring-2 focus:ring-[#B38B48]/10"
+                className="w-full rounded-xl border border-[#A0E0EF] bg-[#F4FBFD] px-4 py-3.5 text-sm text-[#1B365D] outline-none transition placeholder:text-[#8AA3B8] focus:border-[#005A9C] focus:bg-white focus:ring-2 focus:ring-[#60C1E5]/30"
               />
             </div>
 
@@ -121,19 +121,19 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full rounded-xl bg-[#171717] py-4 font-black text-white transition hover:bg-[#B38B48] disabled:cursor-not-allowed disabled:opacity-60"
+              className="w-full rounded-xl bg-[#1B365D] py-4 font-black text-white transition-all duration-300 hover:bg-[#005A9C] hover:shadow-lg hover:shadow-[#1B365D]/15 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60"
             >
               {loading ? "در حال ورود..." : "ورود به حساب"}
             </button>
           </form>
 
-          <div className="my-7 border-t border-[#EAEAEA]" />
+          <div className="my-7 border-t border-[#A0E0EF]" />
 
-          <p className="text-center text-sm text-[#777]">
+          <p className="text-center text-sm text-[#526B84]">
             هنوز حساب کاربری نداری؟{" "}
             <Link
               href="/register"
-              className="font-black text-[#B38B48] transition hover:text-[#171717]"
+              className="font-black text-[#005A9C] transition hover:text-[#1B365D]"
             >
               ثبت‌نام کن
             </Link>
@@ -143,7 +143,7 @@ export default function LoginPage() {
         <div className="mt-6 text-center">
           <Link
             href="/"
-            className="text-sm font-medium text-[#888] transition hover:text-[#B38B48]"
+            className="text-sm font-medium text-[#526B84] transition hover:text-[#005A9C]"
           >
             ← بازگشت به صفحه اصلی
           </Link>

@@ -71,7 +71,7 @@ export default function AuthStatus() {
 
   if (loading) {
     return (
-      <div className="text-sm text-gray-400">
+      <div className="text-sm text-[#526B84]">
         در حال بررسی...
       </div>
     );
@@ -80,7 +80,7 @@ export default function AuthStatus() {
   if (user) {
     return (
       <div className="flex items-center gap-2">
-        <span className="hidden text-sm font-bold text-[#171717] sm:block">
+        <span className="hidden text-sm font-bold text-[#1B365D] sm:block">
           سلام، {user.name}
         </span>
 
@@ -88,7 +88,7 @@ export default function AuthStatus() {
           type="button"
           onClick={handleLogout}
           disabled={loggingOut}
-          className="rounded-xl border border-[#B38B48]/40 px-4 py-2.5 text-sm font-bold text-[#B38B48] transition hover:bg-[#B38B48] hover:text-white disabled:opacity-50"
+          className="rounded-xl border border-[#005A9C]/40 px-4 py-2.5 text-sm font-bold text-[#005A9C] transition-all duration-300 hover:bg-[#005A9C] hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
         >
           {loggingOut ? "در حال خروج..." : "خروج"}
         </button>
@@ -96,21 +96,21 @@ export default function AuthStatus() {
     );
   }
 
- return (
-  <div className="flex items-center gap-2">
-    <Link
-      href="/login"
-      className="rounded-xl border border-[#B38B48]/50 px-4 py-2.5 text-sm font-bold text-[#171717] transition hover:bg-[#F7F5F1]"
-    >
-      ورود
-    </Link>
+  return (
+    <div className="flex items-center gap-2">
+      <Link
+        href="/login"
+        className="rounded-xl border border-[#005A9C]/50 px-4 py-2.5 text-sm font-bold text-[#1B365D] transition-all duration-300 hover:border-[#005A9C] hover:bg-[#A0E0EF]/30 hover:text-[#005A9C]"
+      >
+        ورود
+      </Link>
 
-    <Link
-      href="/register"
-      className="rounded-xl bg-[#B38B48] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#98733B]"
-    >
-      ثبت‌نام
-    </Link>
-  </div>
-);
+      <Link
+        href="/register"
+        className="rounded-xl bg-[#1B365D] px-4 py-2.5 text-sm font-bold text-white transition-all duration-300 hover:bg-[#005A9C] hover:shadow-md hover:shadow-[#1B365D]/15"
+      >
+        ثبت‌نام
+      </Link>
+    </div>
+  );
 }
