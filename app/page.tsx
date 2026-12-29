@@ -304,12 +304,21 @@ useEffect(() => {
     {/* ردیف اول: لوگو، جست‌وجو و امکانات کاربری */}
     <div className="flex flex-wrap items-center justify-between gap-2 md:flex-nowrap md:gap-5">
 
-      {/* لوگو */}
-      <div className="order-1 flex w-full items-center justify-start bg-transparent md:order-none md:w-auto">
-        <a href="#" className="shrink-0 bg-transparent text-lg font-black text-[#1B365D] md:text-2xl">
-          بازارچه <span className="text-[#005A9C]">دانشگاه</span>
-        </a>
-      </div>
+      {/* لوگوی بازورا */}
+<div className="order-1 flex w-full items-center justify-start bg-transparent md:order-none md:w-auto">
+  <a href="#" className="flex shrink-0 items-center transition hover:opacity-85">
+    <img
+      src="/logo.svg"
+      alt="بازورا"
+      className="h-12 w-auto object-contain md:h-16"
+    />
+  </a>
+</div>
+<img
+  src="/logo.svg"
+  alt="بازورا"
+  className="h-12 w-auto object-contain md:h-16"
+/>
 
       {/* جست‌وجوی دسکتاپ */}
       <div
