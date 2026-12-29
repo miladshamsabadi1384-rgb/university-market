@@ -4,13 +4,55 @@ import AuthStatus from "./components/AuthStatus";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import BottomNavigation from "./components/BottomNavigation";
+import banner1 from "./assets/banners/banner1.jpg";
+import banner2 from "./assets/banners/banner2.jpg";
+import banner3 from "./assets/banners/banner3.jpg";
+import banner4 from "./assets/banners/banner4.jpg";
+import banner5 from "./assets/banners/banner5.jpg";
+import banner6 from "./assets/banners/banner6.jpg";
+import cosmetics from "./assets/categories/cosmetics.jpeg";
+import jewelry from "./assets/categories/jewelry.jpeg";
+import accessories from "./assets/categories/accessories.jpeg";
+import fashion from "./assets/categories/fashion.jpeg";
+import digital from "./assets/categories/digital.jpeg";
+import booksArt from "./assets/categories/books-art.jpeg";
+import local from "./assets/categories/local.jpeg";
 const categories = [
-  { icon: "🎨", title: "هنر و صنایع دستی", count: "محصولات هنری" },
-  { icon: "💻", title: "دیجیتال و فناوری", count: "ابزار و لوازم" },
-  { icon: "📚", title: "کتاب و آموزش", count: "دانش و یادگیری" },
-  { icon: "🧵", title: "محصولات دست‌ساز", count: "ساخته‌های خاص" },
-  { icon: "👕", title: "پوشاک و اکسسوری", count: "استایل متفاوت" },
-  { icon: "🏠", title: "لوازم کاربردی", count: "زندگی آسان‌تر" },
+  {
+    image: cosmetics,
+    title: "لوازم آرایشی و بهداشتی",
+    count: "زیبایی و مراقبت",
+  },
+  {
+    image: jewelry,
+    title: "زیورآلات",
+    count: "زیورهای خاص",
+  },
+  {
+    image: accessories,
+    title: "اکسسوری",
+    count: "جزئیات جذاب",
+  },
+  {
+    image: fashion,
+    title: "پوشاک",
+    count: "استایل متفاوت",
+  },
+  {
+    image: digital,
+    title: "کالای دیجیتال",
+    count: "تکنولوژی و ابزار",
+  },
+  {
+    image: booksArt,
+    title: "کتاب و هنر",
+    count: "فرهنگ و خلاقیت",
+  },
+  {
+    image: local,
+    title: "محصولات بومی",
+    count: "ساخته‌های محلی",
+  },
 ];
 
 type Product = {
@@ -32,8 +74,72 @@ const stores = [
   { icon: "💡", name: "تک‌استودیو", description: "خلاقیت و فناوری", color: "bg-blue-50" },
   { icon: "📚", name: "کتاب‌دان", description: "کتاب و محصولات آموزشی", color: "bg-emerald-50" },
 ];
+const bannerImages = [
+  banner1,
+  banner2,
+  banner3,
+  banner4,
+  banner5,
+  banner6,
+];
 
 export default function Home() {
+  const [activeBanner, setActiveBanner] = useState(0);
+  const touchStartX = useRef(0);
+
+const handleTouchStart = (e: React.TouchEvent<HTMLElement>) => {
+  touchStartX.current = e.touches[0].clientX;
+};
+
+const handleTouchEnd = (e: React.TouchEvent<HTMLElement>) => {
+  const touchEndX = e.changedTouches[0].clientX;
+  const difference = touchStartX.current - touchEndX;
+
+  if (Math.abs(difference) < 50) return;
+
+ if (difference > 0) {
+  setActiveBanner(
+    (current) => (current - 1 + bannerImages.length) % bannerImages.length
+  );
+} else {
+  setActiveBanner((current) => (current + 1) % bannerImages.length);
+}
+};
+useEffect(() => {
+  const timer = window.setTimeout(() => {
+    setActiveBanner((current) => (current + 1) % bannerImages.length);
+  }, 3000);
+
+  return () => window.clearTimeout(timer);
+}, [activeBanner]);
+  const banners = [
+  "/banners/banner1.jpg",
+  "/banners/banner2.jpg",
+  "/banners/banner3.jpg",
+  "/banners/banner4.jpg",
+  "/banners/banner5.jpg",
+  "/banners/banner6.jpg",
+];
+
+const [currentBanner, setCurrentBanner] = useState(0);
+
+const nextBanner = () => {
+  setCurrentBanner((previous) => (previous + 1) % banners.length);
+};
+
+const previousBanner = () => {
+  setCurrentBanner(
+    (previous) => (previous - 1 + banners.length) % banners.length
+  );
+};
+
+useEffect(() => {
+  const timer = setInterval(() => {
+    setCurrentBanner((previous) => (previous + 1) % banners.length);
+  }, 3000);
+
+  return () => clearInterval(timer);
+}, []);
 const [products, setProducts] = useState<Product[]>([]);
 const [isProductsLoading, setIsProductsLoading] = useState(true);
 const [productsError, setProductsError] = useState(false);
@@ -331,8 +437,8 @@ useEffect(() => {
 {/* Header */}
 
 {/* Header */}
-<header className="sticky top-0 z-50 border-b border-[#1B365D]/10 bg-[#F4FBFD]/95 backdrop-blur-xl">
-  <div className="mx-auto max-w-7xl px-4 py-3 md:px-5 md:py-4">
+<header className="sticky top-0 z-[100] w-full border-b border-[#1B365D]/10 bg-[#F4FBFD]/95 backdrop-blur-xl">
+  <div className="w-full max-w-none px-4 py-3 md:px-8 md:py-4">
 
     {/* ردیف اول: لوگو، جست‌وجو و امکانات کاربری */}
     <div className="flex flex-wrap items-center justify-between gap-2 md:flex-nowrap md:gap-5">
@@ -543,7 +649,13 @@ useEffect(() => {
                 }}
                 className="rounded-xl border border-transparent p-4 text-right transition hover:border-[#60C1E5]/50 hover:bg-[#A0E0EF]/20"
               >
-                <span className="text-2xl">{category.icon}</span>
+                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full">
+  <img
+    src={category.image.src}
+    alt={category.title}
+    className="h-full w-full rounded-full object-cover scale-150"
+  />
+</div>
                 <p className="mt-3 text-xs font-black text-[#1B365D]">
                   {category.title}
                 </p>
@@ -566,10 +678,112 @@ useEffect(() => {
         درباره ما
       </a>
     </nav>
-
   </div>
 </header>
+{/* Banner Slider */}
+<section
+  aria-label="بنرهای بازارچه"
+  onTouchStart={handleTouchStart}
+  onTouchEnd={handleTouchEnd}
+  className="relative mx-3 h-[200px] overflow-hidden rounded-2xl bg-[#F4FBFD] sm:mx-4 sm:h-[300px] md:mx-0 md:h-[400px] lg:h-[480px] md:rounded-none"
+>
+  <div
+className="absolute inset-0 flex transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)]"  
+style={{
+transform: `translateX(${activeBanner * 100}%)`,  }}
+>
+  {bannerImages.map((banner, index) => (
+    <div
+      key={index}
+className="h-full w-full shrink-0"    >
+      <img
+        src={banner.src}
+        alt={`بنر شماره ${index + 1} بازارچه بازورا`}
+        className="h-full w-full object-cover"
+      />
+    </div>
+  ))}
+</div>
+  {/* بنر قبلی */}
+  <button
+    type="button"
+    aria-label="بنر قبلی"
+    onClick={() =>
+      setActiveBanner(
+        (current) =>
+          (current - 1 + bannerImages.length) % bannerImages.length
+      )
+    }
+    className="absolute right-4 top-1/2 z-30 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white text-3xl font-bold text-[#1B365D] shadow-lg hover:bg-[#A0E0EF] md:flex"
+  >
+    ‹
+  </button>
 
+  {/* بنر بعدی */}
+  <button
+    type="button"
+    aria-label="بنر بعدی"
+    onClick={() =>
+      setActiveBanner(
+        (current) => (current + 1) % bannerImages.length
+      )
+    }
+    className="absolute left-4 top-1/2 z-30 hidden h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white text-3xl font-bold text-[#1B365D] shadow-lg hover:bg-[#A0E0EF] md:flex"
+  >
+    ›
+  </button>
+
+  {/* نشانگر بنرها */}
+  <div className="absolute bottom-3 left-1/2 z-30 flex -translate-x-1/2 gap-2">
+    {bannerImages.map((_, index) => (
+      <button
+        key={index}
+        type="button"
+        aria-label={`نمایش بنر ${index + 1}`}
+        onClick={() => setActiveBanner(index)}
+        className={`h-1 rounded-full transition-all duration-300 ${
+          activeBanner === index
+            ? "w-3 bg-white"
+            : "w-2 bg-white/60"
+        }`}
+      />
+    ))}
+  </div>
+</section>
+<section
+  id="categories"
+  dir="rtl"
+  className="mx-auto mt-0 max-w-7xl overflow-hidden px-2 pt-8 pb-4 sm:px-4 sm:pt-9"
+>
+ <div className="flex items-start justify-start gap-5 overflow-x-auto overscroll-x-contain scroll-smooth pb-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-4 sm:justify-items-center sm:gap-6 lg:grid-cols-7">
+  {categories.map((category) => (
+    <button
+      key={category.title}
+      onClick={() => {
+        setSelectedCategory(
+          category.title === "کالای دیجیتال" ? "دیجیتال" : category.title
+        );
+        document.getElementById("products")?.scrollIntoView({
+          behavior: "smooth",
+        });
+      }}
+      className="group flex w-full flex-col items-center text-center"
+    >
+      <div className="h-[68px] w-[68px] shrink-0 overflow-hidden rounded-full border-2 border-[#A0E0EF] bg-white p-0 relative z-[101] transition duration-300 group-hover:scale-105 group-hover:border-[#005A9C] group-hover:shadow-lg sm:h-24 sm:w-24">
+       <img
+  src={category.image.src}
+  alt={category.title}
+  className="h-full w-full rounded-full object-cover scale-150"
+/>
+      </div>
+
+     <h3 className="mt-3 max-w-[80px] text-center text-[11px] font-bold leading-5 text-[#1B365D] sm:max-w-[110px] sm:text-sm">
+        {category.title}
+      </h3>
+    </button>
+  ))}
+</div>
+</section>
  {isSearchOpen && (
   <div className="fixed inset-0 z-[200] flex flex-col bg-[#F4FBFD] md:hidden">
 
@@ -912,155 +1126,6 @@ useEffect(() => {
     </div>
   </div>
 )}
-      {/* Hero */}
-      
-{/* Hero */}
-
-<section className="relative overflow-hidden bg-[#1B365D] text-white">
-  <div className="absolute -left-32 -top-32 h-96 w-96 rounded-full bg-[#60C1E5]/20 blur-3xl" />
-  <div className="absolute -bottom-40 right-1/3 h-96 w-96 rounded-full bg-[#005A9C]/40 blur-3xl" />
-
-  <div className="relative mx-auto grid max-w-7xl items-center gap-12 px-6 py-20 md:grid-cols-2 md:py-28">
-
-    <div>
-      <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#A0E0EF]/30 bg-white/10 px-4 py-2 text-xs font-bold text-white">
-        <span className="text-[#60C1E5]">✦</span>
-        بازارچه اختصاصی دانشگاه صنعتی بیرجند
-      </div>
-
-      <h1 className="text-4xl font-black leading-[1.8] md:text-6xl">
-        استعدادها را
-        <br />
-        به <span className="text-[#60C1E5]">کسب‌وکار</span> تبدیل کن
-      </h1>
-
-      <p className="mt-6 max-w-xl text-sm leading-9 text-white/85 md:text-base">
-        اینجا محصولات و ایده‌های دانشجویان و اعضای هیئت علمی جان می‌گیرند.
-        خرید کن، بفروش و از کسب‌وکارهای دانشگاهی حمایت کن.
-      </p>
-
-      <div className="mt-9 flex flex-wrap gap-4">
-        <a
-          href="#products"
-          className="rounded-xl bg-[#A0E0EF] px-7 py-4 text-sm font-black text-[#1B365D] shadow-lg shadow-black/10 transition hover:-translate-y-1 hover:bg-white"
-        >
-          کشف محصولات ←
-        </a>
-        <a
-          href="#seller"
-          className="rounded-xl border border-white/40 px-7 py-4 text-sm font-bold text-white transition hover:border-[#60C1E5] hover:bg-white/10 hover:text-[#A0E0EF]"
-        >
-          شروع فروشندگی
-        </a>
-      </div>
-
-      <div className="mt-12 flex flex-wrap gap-9 border-t border-white/20 pt-8">
-        <div>
-          <p className="text-2xl font-black text-[#60C1E5]">۱۰۰٪</p>
-          <p className="mt-2 text-xs text-white/70">ویژه جامعه دانشگاهی</p>
-        </div>
-        <div>
-          <p className="text-2xl font-black text-white">متنوع</p>
-          <p className="mt-2 text-xs text-white/70">محصولات و خدمات</p>
-        </div>
-        <div>
-          <p className="text-2xl font-black text-[#A0E0EF]">خلاقیت</p>
-          <p className="mt-2 text-xs text-white/70">حمایت از ایده‌ها</p>
-        </div>
-      </div>
-    </div>
-
-    <div className="relative flex min-h-80 items-center justify-center">
-      <div className="absolute h-72 w-72 rounded-full border border-[#A0E0EF]/30 md:h-96 md:w-96" />
-      <div className="absolute h-60 w-60 rounded-full border border-[#60C1E5]/50 md:h-80 md:w-80" />
-
-      <div className="relative flex h-64 w-64 rotate-3 items-center justify-center rounded-[45px] border border-white/30 bg-white/10 shadow-2xl backdrop-blur-md md:h-80 md:w-80">
-        <div className="text-center">
-          <div className="text-8xl md:text-9xl">🛍️</div>
-          <p className="mt-6 text-xl font-black text-[#A0E0EF]">بازار استعدادها</p>
-          <p className="mt-3 text-sm text-white/80">اینجا ایده‌ها ارزشمندند.</p>
-        </div>
-      </div>
-
-      <div className="absolute right-0 top-12 rounded-2xl border border-[#A0E0EF]/40 bg-white px-5 py-4 text-[#1B365D] shadow-xl">
-        <span className="text-2xl">✨</span>
-        <p className="mt-2 text-xs font-bold">خلاقیت دانشجویی</p>
-      </div>
-
-      <div className="absolute bottom-8 left-0 rounded-2xl border border-[#60C1E5]/30 bg-[#005A9C] px-5 py-4 text-white shadow-xl">
-        <span className="text-2xl">🚀</span>
-        <p className="mt-2 text-xs font-bold">شروع یک کسب‌وکار</p>
-      </div>
-    </div>
-
-  </div>
-</section>
-
-
-      {/* Search */}
-     
-
-      {/* Categories */}
-     
-{/* Categories */}
-
-<section id="categories" className="mx-auto max-w-7xl px-6 py-24">
-  <div className="mb-10 flex flex-wrap items-end justify-between gap-4">
-    <div>
-      <p className="mb-3 text-sm font-bold text-[#005A9C]">
-        دنیایی از انتخاب‌ها
-      </p>
-      <h2 className="text-3xl font-black text-[#1B365D]">
-        دسته‌بندی محصولات
-      </h2>
-      <p className="mt-3 text-sm text-[#1B365D]/60">
-        محصول مورد علاقه‌ات را راحت‌تر پیدا کن.
-      </p>
-    </div>
-
-    <a
-      href="#products"
-      className="text-sm font-bold text-[#005A9C] transition hover:text-[#60C1E5]"
-    >
-      مشاهده محصولات ←
-    </a>
-  </div>
-
-  <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-6">
-    {categories.map((category) => (
-      <button
-        key={category.title}
-        type="button"
-        onClick={() => {
-          setSelectedCategory(
-            category.title === "دیجیتال و فناوری"
-              ? "دیجیتال"
-              : category.title
-          );
-          document.getElementById("products")?.scrollIntoView({
-            behavior: "smooth",
-          });
-        }}
-        className="group w-full rounded-2xl border border-[#A0E0EF] bg-white p-6 text-center transition duration-300 hover:-translate-y-1 hover:border-[#005A9C] hover:shadow-lg hover:shadow-[#005A9C]/10"
-      >
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-[#A0E0EF]/40 text-3xl transition group-hover:bg-[#60C1E5]/40">
-          {category.icon}
-        </div>
-
-        <h3 className="mt-5 text-sm font-black text-[#1B365D]">
-          {category.title}
-        </h3>
-
-        <p className="mt-2 text-xs text-[#1B365D]/50">
-          {category.count}
-        </p>
-      </button>
-    ))}
-  </div>
-</section>
-
-      {/* Products */}
-      
 
 {/* Products */}
 <section id="products" className="bg-[#A0E0EF]/20 px-6 py-20">
