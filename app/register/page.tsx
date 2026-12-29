@@ -11,6 +11,7 @@ export default function RegisterPage() {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
 
   async function handleRegister(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -47,8 +48,9 @@ export default function RegisterPage() {
         return;
       }
 
-      setSuccess(true);
-      setMessage("ثبت‌نام با موفقیت انجام شد. حالا می‌تونی وارد حساب بشی.");
+     setSuccess(true);
+setSuccessMessage("ثبت‌نام با موفقیت انجام شد!");
+setMessage("حالا می‌تونی وارد حساب کاربری بشی.");
       setName("");
       setPhone("");
       setPassword("");
@@ -64,6 +66,16 @@ export default function RegisterPage() {
       dir="rtl"
       className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F4FBFD] px-4 py-12"
     >
+      {successMessage && (
+  <div className="fixed bottom-6 left-1/2 z-[200] w-[calc(100%-32px)] max-w-sm -translate-x-1/2">
+    <div className="flex items-center gap-3 rounded-2xl bg-[#1B365D] px-5 py-4 text-sm font-bold text-white shadow-2xl">
+      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-green-400/20 text-lg text-green-300">
+        ✓
+      </span>
+      <span>{successMessage}</span>
+    </div>
+  </div>
+)}
       <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-[#60C1E5]/20 blur-3xl" />
       <div className="absolute -bottom-32 -left-32 h-80 w-80 rounded-full bg-[#005A9C]/10 blur-3xl" />
 

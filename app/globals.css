@@ -41,3 +41,31 @@ body {
   font-family: var(--font-vazirmatn), sans-serif;
   margin: 0;
 }
+
+@keyframes nav-circle-enter {
+  from {
+    clip-path: circle(0 at var(--nav-circle-x) var(--nav-circle-y));
+  }
+
+  to {
+    clip-path: circle(150vmax at var(--nav-circle-x) var(--nav-circle-y));
+  }
+}
+
+@keyframes nav-circle-exit {
+  from {
+    clip-path: circle(150vmax at var(--nav-circle-x) var(--nav-circle-y));
+  }
+
+  to {
+    clip-path: circle(0 at var(--nav-circle-x) var(--nav-circle-y));
+  }
+}
+
+::view-transition-old(root) {
+  animation: nav-circle-exit 450ms ease-in both;
+}
+
+::view-transition-new(root) {
+  animation: nav-circle-enter 450ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}

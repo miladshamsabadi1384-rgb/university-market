@@ -11,6 +11,7 @@ export default function LoginPage() {
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
   async function handleLogin(e: React.FormEvent<HTMLFormElement>) {
@@ -36,9 +37,12 @@ export default function LoginPage() {
         setMessage(data.error || "ورود انجام نشد.");
         return;
       }
+setSuccessMessage("با موفقیت وارد حساب کاربری شدی!");
 
-      router.push("/");
-      router.refresh();
+setTimeout(() => {
+  router.push("/account");
+  router.refresh();
+}, 1800);
     } catch {
       setMessage("ارتباط با سرور برقرار نشد. دوباره تلاش کن.");
     } finally {
@@ -46,11 +50,21 @@ export default function LoginPage() {
     }
   }
 
-  return (
-    <main
-      dir="rtl"
-      className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F4FBFD] px-4 py-12"
-    >
+ return (
+  <main
+    dir="rtl"
+    className="relative flex min-h-screen items-center justify-center overflow-hidden bg-[#F4FBFD] px-4 py-12"
+  >
+    {successMessage && (
+      <div className="fixed bottom-6 left-1/2 z-[200] w-[calc(100%-32px)] max-w-sm -translate-x-1/2">
+        <div className="flex items-center gap-3 rounded-2xl bg-[#1B365D] px-5 py-4 text-sm font-bold text-white shadow-2xl">
+          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-green-400/20 text-lg text-green-300">
+            ✓
+          </span>
+          <span>{successMessage}</span>
+        </div>
+      </div>
+    )}
       <div className="absolute -right-32 -top-32 h-80 w-80 rounded-full bg-[#60C1E5]/20 blur-3xl" />
       <div className="absolute -bottom-32 -left-32 h-80 w-80 rounded-full bg-[#005A9C]/10 blur-3xl" />
 

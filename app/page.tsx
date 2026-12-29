@@ -2,6 +2,8 @@
 import Link from "next/link";
 import AuthStatus from "./components/AuthStatus";
 import { useState, useEffect, useRef } from "react";
+import { useRouter } from "next/navigation";
+import BottomNavigation from "./components/BottomNavigation";
 const categories = [
   { icon: "🎨", title: "هنر و صنایع دستی", count: "محصولات هنری" },
   { icon: "💻", title: "دیجیتال و فناوری", count: "ابزار و لوازم" },
@@ -176,6 +178,37 @@ const sortedProducts = [...filteredProducts].sort((a, b) => {
   return 0;
 });
   const [favorites, setFavorites] = useState<string[]>([]);
+  const [recentViews, setRecentViews] = useState<string[]>([]);
+
+useEffect(() => {
+  try {
+    const saved = localStorage.getItem("university-market-recent-views");
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) {
+        setRecentViews(parsed.filter((item) => typeof item === "string"));
+      }
+    }
+  } catch (error) {
+    console.error("خطا در دریافت بازدیدهای اخیر:", error);
+  }
+}, []);
+
+const trackRecentView = (title: string) => {
+  setRecentViews((previous) => {
+    const updated = [
+      title,
+      ...previous.filter((item) => item !== title),
+    ].slice(0, 8);
+
+    localStorage.setItem(
+      "university-market-recent-views",
+      JSON.stringify(updated)
+    );
+
+    return updated;
+  });
+};
 
 const toggleFavorite = (title: string) => {
   setFavorites((previous) =>
@@ -304,21 +337,19 @@ useEffect(() => {
     {/* ردیف اول: لوگو، جست‌وجو و امکانات کاربری */}
     <div className="flex flex-wrap items-center justify-between gap-2 md:flex-nowrap md:gap-5">
 
-      {/* لوگوی بازورا */}
+     
+{/* برند بازورا */}
 <div className="order-1 flex w-full items-center justify-start bg-transparent md:order-none md:w-auto">
-  <a href="#" className="flex shrink-0 items-center transition hover:opacity-85">
-    <img
-      src="/logo.svg"
-      alt="بازورا"
-      className="h-12 w-auto object-contain md:h-16"
-    />
-  </a>
+  <Link
+    href="/"
+    className="flex shrink-0 items-center transition hover:opacity-80"
+  >
+    <span className="text-3xl font-black tracking-tight text-[#005A9C] md:text-4xl">
+      بازورا
+    </span>
+  </Link>
 </div>
-<img
-  src="/logo.svg"
-  alt="بازورا"
-  className="h-12 w-auto object-contain md:h-16"
-/>
+
 
       {/* جست‌وجوی دسکتاپ */}
       <div
@@ -649,59 +680,7 @@ useEffect(() => {
 {/* Mobile Bottom Navigation */}
 
 {/* Mobile Bottom Navigation */}
-<nav className="fixed bottom-3 left-3 right-3 z-[100] rounded-[24px] border border-[#A0E0EF] bg-white/95 px-2 pt-2 text-[#1B365D] shadow-[0_8px_35px_rgba(27,54,93,0.15)] backdrop-blur-xl md:hidden">
-  <div className="mx-auto grid max-w-lg grid-cols-5">
-
-    <a
-      href="#"
-      className="mx-1 flex flex-col items-center gap-1 rounded-2xl bg-[#A0E0EF]/40 py-2 text-[#005A9C]"
-    >
-      <span className="text-xl">⌂</span>
-      <span className="text-[10px] font-black">خانه</span>
-    </a>
-
-    <button
-      type="button"
-      onClick={() =>
-        document.getElementById("categories")?.scrollIntoView({
-          behavior: "smooth",
-        })
-      }
-      className="mx-1 flex flex-col items-center gap-1 rounded-2xl py-2 transition-colors hover:bg-[#A0E0EF]/30"
-    >
-      <span className="text-xl">▦</span>
-      <span className="text-[10px]">دسته‌بندی‌ها</span>
-    </button>
-
-    <button
-      type="button"
-      onClick={() => setIsCartOpen(true)}
-      className="mx-1 flex flex-col items-center gap-1 rounded-2xl py-2 transition-colors hover:bg-[#A0E0EF]/30"
-    >
-      <span className="text-xl">🛒</span>
-      <span className="text-[10px]">سبد خرید</span>
-    </button>
-
-    <button
-      type="button"
-      onClick={() => setIsFavoritesOpen(true)}
-      className="mx-1 flex flex-col items-center gap-1 rounded-2xl py-2 transition-colors hover:bg-[#A0E0EF]/30"
-    >
-      <span className="text-xl">♥</span>
-      <span className="text-[10px]">علاقه‌مندی</span>
-    </button>
-
-    <a
-      href="/login"
-      className="mx-1 flex flex-col items-center gap-1 rounded-2xl py-2 text-[#1B365D]/65 transition-colors hover:bg-[#A0E0EF]/30 hover:text-[#005A9C]"
-    >
-      <span className="text-xl">♙</span>
-      <span className="text-[10px]">حساب من</span>
-    </a>
-
-  </div>
-  <div className="h-[env(safe-area-inset-bottom)]" />
-</nav>
+<BottomNavigation />
 
 {isCartOpen && (
   <div className="fixed inset-0 z-[100] flex justify-end bg-[#1B365D]/50">
@@ -1209,12 +1188,13 @@ useEffect(() => {
                   مشاهده سریع
                 </button>
 
-                <Link
-                  href={`/products/${product.slug}`}
-                  className="rounded-xl border border-[#60C1E5] px-3 py-3 text-center text-xs font-bold text-[#005A9C] transition hover:bg-[#60C1E5] hover:text-[#1B365D]"
-                >
-                  مشاهده محصول
-                </Link>
+               <Link
+  href={`/products/${product.slug}`}
+  onClick={() => trackRecentView(product.title)}
+  className="rounded-xl border border-[#60C1E5] px-3 py-3 text-center text-xs font-bold text-[#005A9C] transition hover:bg-[#60C1E5] hover:text-[#1B365D]"
+>
+  مشاهده محصول
+</Link>
 
                 <button
                   type="button"
@@ -1230,9 +1210,10 @@ useEffect(() => {
       ))}
     </div>
 
-    <p className="mt-6 text-center text-xs text-[#1B365D]/50">
+           <p className="mt-6 text-center text-xs text-[#1B365D]/50">
       محصولات ثبت‌شده در بازارچه دانشجویی
     </p>
+
   </div>
 </section>
 
