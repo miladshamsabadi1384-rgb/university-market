@@ -58,9 +58,13 @@ export default function AddToCartButton({
             <div className="flex flex-col gap-3">
               <button
                 type="button"
-                onClick={() => {
-                  window.location.href = "/?openCart=1";
-                }}
+               onClick={() => {
+  if (window.matchMedia("(max-width: 767px)").matches) {
+    window.location.href = "/cart";
+  } else {
+    window.location.href = "/?openCart=1";
+  }
+}}
                 className="w-full rounded-xl bg-[#1B365D] py-4 font-bold text-white transition-all duration-300 hover:bg-[#005A9C] hover:shadow-md"
               >
                 رفتن به سبد خرید

@@ -17,6 +17,7 @@ import fashion from "./assets/categories/fashion.jpeg";
 import digital from "./assets/categories/digital.jpeg";
 import booksArt from "./assets/categories/books-art.jpeg";
 import local from "./assets/categories/local.jpeg";
+import bazoroff from "./assets/bazoroff.png";
 const categories = [
   {
     image: cosmetics,
@@ -84,6 +85,34 @@ const bannerImages = [
 ];
 
 export default function Home() {
+
+  const offerEndDate = new Date("2026-12-31T00:00:00+03:30").getTime();
+
+  const [offerTimeLeft, setOfferTimeLeft] = useState({
+    days: 0,
+    hours: 0,
+    minutes: 0,
+    seconds: 0,
+  });
+
+  useEffect(() => {
+    const updateTimer = () => {
+      const difference = Math.max(0, offerEndDate - Date.now());
+
+      setOfferTimeLeft({
+        days: Math.floor(difference / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((difference / (1000 * 60 * 60)) % 24),
+        minutes: Math.floor((difference / (1000 * 60)) % 60),
+        seconds: Math.floor((difference / 1000) % 60),
+      });
+    };
+
+    updateTimer();
+    const timer = setInterval(updateTimer, 1000);
+
+    return () => clearInterval(timer);
+  }, []);
+
   const [activeBanner, setActiveBanner] = useState(0);
   const touchStartX = useRef(0);
 
@@ -685,7 +714,7 @@ useEffect(() => {
   aria-label="بنرهای بازارچه"
   onTouchStart={handleTouchStart}
   onTouchEnd={handleTouchEnd}
-  className="relative mx-3 h-[200px] overflow-hidden rounded-2xl bg-[#F4FBFD] sm:mx-4 sm:h-[300px] md:mx-0 md:h-[400px] lg:h-[480px] md:rounded-none"
+  className="relative mx-3 h-[200px] overflow-hidden rounded-2xl bg-transparent sm:mx-4 sm:h-[300px] md:mx-0 md:h-[300px] lg:h-[360px] md:rounded-none"
 >
   <div
 className="absolute inset-0 flex transition-transform duration-[1400ms] ease-[cubic-bezier(0.22,1,0.36,1)]"  
@@ -784,6 +813,119 @@ className="h-full w-full shrink-0"    >
   ))}
 </div>
 </section>
+
+
+{/* Bazoroff - تخفیف‌های ویژه */}
+<section
+  dir="rtl"
+  className="mx-3 mt-8 overflow-hidden rounded-2xl border border-[#60C1E5] bg-[#1B365D] p-3 sm:mx-4 sm:p-4 md:mx-6 lg:mx-auto lg:max-w-7xl"
+>
+  <div className="flex items-stretch gap-3 sm:gap-5">
+
+   {/* تصویر و تایمر بازورآف */}
+<div className="flex w-[105px] shrink-0 flex-col items-center justify-center sm:w-[145px]">
+  <img
+    src={bazoroff.src}
+    alt="بازورآف"
+    className="h-[160px] w-full rounded-xl object-contain sm:h-[200px]"
+  />
+
+  <div className="mt-3 w-full rounded-xl bg-[#1B365D] px-1 py-3 text-center">
+  <div dir="ltr" className="flex items-center justify-center gap-1">
+    <div className="flex flex-col items-center">
+      <span className="rounded-md bg-white px-1.5 py-1 text-sm font-black tabular-nums text-[#1B365D] sm:px-2 sm:text-lg">
+        {String(offerTimeLeft.hours + offerTimeLeft.days * 24).padStart(2, "0")}
+      </span>
+      <span className="mt-1 text-[9px] text-white">ساعت</span>
+    </div>
+
+    <span className="font-bold text-white">:</span>
+
+    <div className="flex flex-col items-center">
+      <span className="rounded-md bg-white px-1.5 py-1 text-sm font-black tabular-nums text-[#1B365D] sm:px-2 sm:text-lg">
+        {String(offerTimeLeft.minutes).padStart(2, "0")}
+      </span>
+      <span className="mt-1 text-[9px] text-white">دقیقه</span>
+    </div>
+
+    <span className="font-bold text-white">:</span>
+
+    <div className="flex flex-col items-center">
+      <span className="rounded-md bg-white px-1.5 py-1 text-sm font-black tabular-nums text-[#1B365D] sm:px-2 sm:text-lg">
+        {String(offerTimeLeft.seconds).padStart(2, "0")}
+      </span>
+      <span className="mt-1 text-[9px] text-white">ثانیه</span>
+    </div>
+  </div>
+</div>
+<Link
+  href="/products?discount=true"
+  className="mt-0 w-full rounded-xl bg-[#60C1E5] px-2 py-2 text-center text-xs font-bold text-[#1B365D] transition hover:bg-[#A0E0EF] sm:text-sm"
+>
+  مشاهده همه
+</Link>
+</div>
+
+    {/* محصولات تخفیف‌دار */}
+    <div className="min-w-0 flex-1">
+      <div className="mb-3 flex items-center justify-between">
+      </div>
+
+    <div className="flex gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+  {products
+    .filter((product) => product.discount > 0)
+    .map((product) => (
+      <Link
+        key={product.id}
+        href={`/products/${product.slug}`}
+        onClick={() => trackRecentView(product.title)}
+        className="flex h-[290px] w-[150px] shrink-0 flex-col overflow-hidden rounded-xl border border-[#A0E0EF]/70 bg-white sm:h-[340px] sm:w-[190px]"
+      >
+        <div className="relative flex h-36 shrink-0 items-center justify-center bg-[#A0E0EF]/15 sm:h-44">
+          <span className="text-7xl">
+            {product.icon || "🛍️"}
+          </span>
+        </div>
+
+        <div className="flex min-h-0 flex-1 flex-col p-3">
+          <h3 className="line-clamp-2 min-h-12 text-sm font-bold text-[#1B365D] sm:text-base">
+            {product.title}
+          </h3>
+
+        {product.old_price && (
+  <div className="mt-2 flex w-full justify-end" dir="rtl">
+    <div className="flex items-center gap-2">
+      <span className="rounded-md bg-[#005A9C]/10 px-2 py-1 text-xs font-black text-[#005A9C]">
+        {new Intl.NumberFormat("fa-IR").format(product.discount)}٪
+      </span>
+
+      <span className="text-xs font-medium text-[#1B365D]/50 line-through sm:text-sm">
+        {new Intl.NumberFormat("fa-IR").format(product.old_price)} تومان
+      </span>
+    </div>
+  </div>
+)}
+
+          <p className="mt-2 text-left text-base font-black text-[#005A9C] sm:text-lg">
+            {new Intl.NumberFormat("fa-IR").format(product.price)}
+            <span className="mr-1 text-[10px] font-medium">تومان</span>
+          </p>
+        </div>
+      </Link>
+    ))}
+
+        {!isProductsLoading &&
+          products.filter((product) => product.discount > 0).length === 0 && (
+            <p className="flex items-center px-4 text-xs text-[#1B365D]/50">
+              فعلاً محصول تخفیف‌داری ثبت نشده است.
+            </p>
+          )}
+      </div>
+    </div>
+  </div>
+</section>
+
+
  {isSearchOpen && (
   <div className="fixed inset-0 z-[200] flex flex-col bg-[#F4FBFD] md:hidden">
 
@@ -897,7 +1039,7 @@ className="h-full w-full shrink-0"    >
 <BottomNavigation />
 
 {isCartOpen && (
-  <div className="fixed inset-0 z-[100] flex justify-end bg-[#1B365D]/50">
+  <div className="fixed inset-0 z-[300] flex justify-end bg-[#1B365D]/50">
     <div className="h-full w-full max-w-md overflow-y-auto bg-[#F4FBFD] p-6 shadow-2xl">
 
       <div className="mb-8 flex items-center justify-between">
@@ -1000,16 +1142,23 @@ className="h-full w-full shrink-0"    >
 )}
 
 {isFavoritesOpen && (
-  <div className="fixed inset-0 z-[100] flex justify-end bg-[#1B365D]/50">
-    <div className="h-full w-full max-w-md overflow-y-auto bg-[#F4FBFD] p-6 shadow-2xl">
-
+  <div
+    className="fixed inset-0 z-[300] flex justify-end bg-[#1B365D]/50"
+    onClick={() => setIsFavoritesOpen(false)}
+  >
+    <div
+      className="h-full w-full max-w-md overflow-y-auto bg-[#F4FBFD] p-6 shadow-2xl"
+      onClick={(event) => event.stopPropagation()}
+    >
       <div className="mb-8 flex items-center justify-between">
-        <h2 className="text-xl font-black text-[#1B365D]">علاقه‌مندی‌های من ❤️</h2>
+        <h2 className="text-xl font-black text-[#1B365D]">
+          علاقه‌مندی‌های من ♥
+        </h2>
 
         <button
           type="button"
           onClick={() => setIsFavoritesOpen(false)}
-          className="text-2xl text-[#1B365D]/50 transition hover:text-[#005A9C]"
+          className="text-2xl text-[#1B365D]/50 hover:text-[#005A9C]"
         >
           ×
         </button>
@@ -1017,44 +1166,30 @@ className="h-full w-full shrink-0"    >
 
       {favoriteItems.length === 0 ? (
         <p className="py-16 text-center text-[#1B365D]/50">
-          هنوز محصولی به علاقه‌مندی‌ها اضافه نکردی!
+          هنوز محصولی به علاقه‌مندی‌ها اضافه نکرده‌ای!
         </p>
       ) : (
         <div className="space-y-4">
           {favoriteItems.map((product) => (
             <div
-              key={product.title}
+              key={product.id}
               className="flex items-center justify-between gap-4 rounded-xl border border-[#A0E0EF] bg-white p-4"
             >
               <div>
-                <h3 className="font-bold text-[#1B365D]">{product.title}</h3>
+                <h3 className="font-bold text-[#1B365D]">
+                  {product.title}
+                </h3>
                 <p className="mt-2 text-sm font-bold text-[#005A9C]">
-                  {product.price} تومان
+                  {product.price.toLocaleString("fa-IR")} تومان
                 </p>
               </div>
 
               <button
                 type="button"
-                onClick={() => {
-                  setCart((previous) => [...previous, product.title]);
-                  setIsFavoritesOpen(false);
-                  setIsCartOpen(true);
-                }}
-                className="text-sm font-bold text-[#005A9C] transition hover:text-[#60C1E5]"
+                onClick={() => toggleFavorite(product.title)}
+                className="text-xl text-[#005A9C] transition hover:text-[#60C1E5]"
               >
-                افزودن به سبد 🛒
-              </button>
-
-              <button
-                type="button"
-                onClick={() =>
-                  setFavorites((previous) =>
-                    previous.filter((title) => title !== product.title)
-                  )
-                }
-                className="text-sm font-bold text-red-500 transition hover:text-red-700"
-              >
-                حذف ♥
+                ♥
               </button>
             </div>
           ))}
@@ -1063,70 +1198,6 @@ className="h-full w-full shrink-0"    >
     </div>
   </div>
 )}
-
-{isFavoritesOpen && (
-  <div className="fixed inset-0 z-[100] flex justify-end bg-black/40">
-    <div className="h-full w-full max-w-md overflow-y-auto bg-white p-6 shadow-2xl">
-
-      <div className="mb-8 flex items-center justify-between">
-        <h2 className="text-xl font-black">علاقه‌مندی‌های من ❤️</h2>
-
-        <button
-          type="button"
-          onClick={() => setIsFavoritesOpen(false)}
-          className="text-2xl text-gray-500 hover:text-black"
-        >
-          ×
-        </button>
-      </div>
-
-     {favoriteItems.length === 0 ? (
-  <p className="py-16 text-center text-gray-500">
-    هنوز محصولی به علاقه‌مندی‌ها اضافه نکردی!
-  </p>
-) : (
-  <div className="space-y-4">
-    {favoriteItems.map((product) => (
-      <div
-        key={product.title}
-        className="flex items-center justify-between gap-4 rounded-xl border border-[#EAEAEA] p-4"
-      >
-        <div>
-          <h3 className="font-bold">{product.title}</h3>
-          <p className="mt-2 text-sm text-[#B38B48]">
-            {product.price} تومان
-          </p>
-        </div>
-<button
-  type="button"
-  onClick={() => {
-    setCart((previous) => [...previous, product.title]);
-    setIsFavoritesOpen(false);
-    setIsCartOpen(true);
-  }}
-  className="text-sm font-bold text-[#B38B48]"
->
-  افزودن به سبد 🛒
-</button>
-        <button
-          type="button"
-          onClick={() =>
-            setFavorites((previous) =>
-              previous.filter((title) => title !== product.title)
-            )
-          }
-          className="text-sm font-bold text-red-500"
-        >
-          حذف ♥
-        </button>
-      </div>
-    ))}
-  </div>
-)}
-    </div>
-  </div>
-)}
-
 {/* Products */}
 <section id="products" className="bg-[#A0E0EF]/20 px-6 py-20">
   <div className="mx-auto max-w-7xl">
@@ -1233,15 +1304,16 @@ className="h-full w-full shrink-0"    >
             <div className="mt-6 flex items-end justify-between gap-2">
               <div className="mt-6 flex flex-col gap-3">
                 {product.old_price && (
-                  <p className="mb-1 text-xs text-[#1B365D]/40 line-through">
-                    {new Intl.NumberFormat("fa-IR").format(product.old_price)} تومان
-                  </p>
-                )}
+  <div className="mt-2 flex items-center gap-2">
+    <p className="text-xs font-medium text-[#1B365D]/50 line-through sm:text-sm">
+      {new Intl.NumberFormat("fa-IR").format(product.old_price)} تومان
+    </p>
 
-                <p className="text-base font-black text-[#1B365D]">
-                  {new Intl.NumberFormat("fa-IR").format(product.price)}
-                  <span className="text-xs font-medium text-[#1B365D]/60"> تومان</span>
-                </p>
+    <span className="rounded-md bg-[#005A9C]/10 px-2 py-1 text-xs font-black text-[#005A9C]">
+      {new Intl.NumberFormat("fa-IR").format(product.discount)}٪
+    </span>
+  </div>
+)}
               </div>
 
               <div className="grid grid-cols-2 gap-2">
