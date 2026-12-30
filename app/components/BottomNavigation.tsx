@@ -8,7 +8,7 @@ const items = [
   { href: "/categories", icon: "▦", label: "دسته‌بندی‌ها" },
   { href: "/cart", icon: "🛒", label: "سبد خرید" },
   { href: "/favorites", icon: "♥", label: "علاقه‌مندی" },
- { href: "/account", icon: "♙", label: "حساب من" },
+  { href: "/account", icon: "♙", label: "حساب من" },
 ];
 
 export default function BottomNavigation() {
@@ -40,7 +40,7 @@ export default function BottomNavigation() {
   }
 
   return (
-    <nav className="fixed bottom-2.5 left-4 right-4 z-[100] rounded-[24px] border border-[#A0E0EF]/70 bg-white/95 px-2 py-1.5 shadow-[0_6px_25px_rgba(27,54,93,0.12)] backdrop-blur-xl md:hidden">
+    <nav className="fixed bottom-2.5 left-4 right-4 z-[100] rounded-[24px] border border-[#CCD5AE] bg-[#FEFAE0]/95 px-2 py-1.5 shadow-[0_6px_25px_rgba(0,0,0,0.12)] backdrop-blur-xl md:hidden">
       <div className="mx-auto grid max-w-lg grid-cols-5 items-center justify-items-center">
         {items.map((item) => {
           const active = pathname === item.href;
@@ -54,14 +54,14 @@ export default function BottomNavigation() {
               onClick={(event) =>
                 navigate(item.href, event.currentTarget)
               }
-             className="flex h-10 w-10 items-center justify-center p-0"
+              className="flex h-10 w-10 items-center justify-center p-0"
             >
               <span
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xl leading-none transition-all duration-300 ${
-  active
-    ? "bg-[#A0E0EF]/45 text-[#005A9C] shadow-[0_0_14px_rgba(96,193,229,0.35)]"
-    : "text-slate-500 hover:bg-[#EAF7FB] hover:text-[#005A9C]"
-}`}
+                  active
+                    ? "bg-[#CCD5AE] text-black shadow-sm"
+                    : "text-black/60 hover:bg-[#E9EDC9] hover:text-black"
+                }`}
               >
                 {item.icon}
               </span>
