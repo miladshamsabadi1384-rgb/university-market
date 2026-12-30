@@ -19,13 +19,10 @@ type Product = {
   stock: number;
   store: string | null;
 };
-type CartEntry = {
-  title: string;
-  color: string;
-};
+
 export default function CartPage() {
   const [products, setProducts] = useState<Product[]>([]);
-  const [cart, setCart] = useState<CartEntry[]>([]);
+  const [cart, setCart] = useState<string[]>([]);
   const [recentViews, setRecentViews] = useState<string[]>([]);
 
 useEffect(() => {
@@ -49,44 +46,23 @@ useEffect(() => {
   const [cartLoaded, setCartLoaded] = useState(false);
 
   // دریافت سبد خرید ذخیره‌شده
-useEffect(() => {
-  try {
-    const savedCart = localStorage.getItem("university-market-cart");
+  useEffect(() => {
+    try {
+      const savedCart = localStorage.getItem("university-market-cart");
 
-    if (savedCart) {
-      const parsed = JSON.parse(savedCart);
+      if (savedCart) {
+        const parsed = JSON.parse(savedCart);
 
-      if (Array.isArray(parsed)) {
-        const normalizedCart: CartEntry[] = parsed
-          .map((item) => {
-            if (typeof item === "string") {
-              return { title: item, color: "سرمه‌ای" };
-            }
-
-            if (
-              item &&
-              typeof item.title === "string" &&
-              typeof item.color === "string"
-            ) {
-              return {
-                title: item.title,
-                color: item.color,
-              };
-            }
-
-            return null;
-          })
-          .filter((item): item is CartEntry => item !== null);
-
-        setCart(normalizedCart);
+        if (Array.isArray(parsed)) {
+          setCart(parsed.filter((item) => typeof item === "string"));
+        }
       }
+    } catch (error) {
+      console.error("خطا در دریافت سبد خرید:", error);
+    } finally {
+      setCartLoaded(true);
     }
-  } catch (error) {
-    console.error("خطا در دریافت سبد خرید:", error);
-  } finally {
-    setCartLoaded(true);
-  }
-}, []);
+  }, []);
 
   // دریافت محصولات
   useEffect(() => {
@@ -122,36 +98,17 @@ useEffect(() => {
     window.dispatchEvent(new Event("cartUpdated"));
   }, [cart, cartLoaded]);
 
-  // محاسبه محصولات و تعداد بر اساس رنگ
-const cartItems = useMemo(() => {
-  return cart.reduce<
-    (Product & { quantity: number; selectedColor: string })[]
-  >((items, entry) => {
-    const product = products.find(
-      (item) => item.title === entry.title
-    );
-
-    if (!product) return items;
-
-    const existing = items.find(
-      (item) =>
-        item.id === product.id &&
-        item.selectedColor === entry.color
-    );
-
-    if (existing) {
-      existing.quantity += 1;
-    } else {
-      items.push({
+  // محاسبه محصولات و تعداد
+  const cartItems = useMemo(() => {
+    return products
+      .filter((product) => cart.includes(product.title))
+      .map((product) => ({
         ...product,
-        quantity: 1,
-        selectedColor: entry.color,
-      });
-    }
-
-    return items;
-  }, []);
-}, [products, cart]);
+        quantity: cart.filter(
+          (title) => title === product.title
+        ).length,
+      }));
+  }, [products, cart]);
 
   const totalPrice = cartItems.reduce(
     (total, product) =>
@@ -162,29 +119,25 @@ const cartItems = useMemo(() => {
   const formatPrice = (price: number) =>
     new Intl.NumberFormat("fa-IR").format(price);
 
-  const increaseQuantity = (title: string, color: string) => {
-  setCart((previous) => [...previous, { title, color }]);
-};
+  const increaseQuantity = (title: string) => {
+    setCart((previous) => [...previous, title]);
+  };
 
-const decreaseQuantity = (title: string, color: string) => {
-  setCart((previous) => {
-    const index = previous.findIndex(
-      (item) => item.title === title && item.color === color
+  const decreaseQuantity = (title: string) => {
+    setCart((previous) => {
+      const index = previous.indexOf(title);
+
+      if (index === -1) return previous;
+
+      return previous.filter((_, i) => i !== index);
+    });
+  };
+
+  const removeProduct = (title: string) => {
+    setCart((previous) =>
+      previous.filter((item) => item !== title)
     );
-
-    if (index === -1) return previous;
-
-    return previous.filter((_, i) => i !== index);
-  });
-};
-
-const removeProduct = (title: string, color: string) => {
-  setCart((previous) =>
-    previous.filter(
-      (item) => item.title !== title || item.color !== color
-    )
-  );
-};
+  };
 
   return (
     <main
@@ -233,7 +186,7 @@ const removeProduct = (title: string, color: string) => {
             <div className="space-y-4">
               {cartItems.map((product) => (
                 <div
-                  key={`${product.id}-${product.selectedColor}`}
+                  key={product.id}
                   className="rounded-2xl border border-[#A0E0EF]/60 bg-white p-4 md:p-5"
                 >
                   <div className="flex gap-4">
@@ -253,9 +206,6 @@ const removeProduct = (title: string, color: string) => {
                       <p className="mt-2 text-xs text-[#1B365D]/50">
                         {product.category}
                       </p>
-                      <p className="mt-2 text-xs font-bold text-[#005A9C]">
-  رنگ انتخاب‌شده: {product.selectedColor}
-</p>
 
                       <p className="mt-3 font-black text-[#005A9C]">
                         {formatPrice(product.price)} تومان
@@ -266,9 +216,7 @@ const removeProduct = (title: string, color: string) => {
                         <div className="flex items-center gap-3">
                           <button
                             type="button"
-                            onClick={() =>
-  increaseQuantity(product.title, product.selectedColor)
-}
+                            onClick={() => increaseQuantity(product.title)}
                             className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#1B365D] text-lg text-white hover:bg-[#005A9C]"
                           >
                             +
@@ -280,9 +228,7 @@ const removeProduct = (title: string, color: string) => {
 
                           <button
                             type="button"
-                            onClick={() =>
-  decreaseQuantity(product.title, product.selectedColor)
-}
+                            onClick={() => decreaseQuantity(product.title)}
                             className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#A0E0EF] text-lg hover:bg-[#EAF7FB]"
                           >
                             −
@@ -291,9 +237,7 @@ const removeProduct = (title: string, color: string) => {
 
                         <button
                           type="button"
-                          onClick={() =>
-  removeProduct(product.title, product.selectedColor)
-}
+                          onClick={() => removeProduct(product.title)}
                           className="text-xs font-bold text-red-500 hover:text-red-700"
                         >
                           حذف محصول

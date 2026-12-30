@@ -2,12 +2,11 @@
 "use client";
 
 import { useState } from "react";
+
 export default function AddToCartButton({
   productTitle,
-  selectedColor,
 }: {
   productTitle: string;
-  selectedColor: string;
 }) {
   const [showPopup, setShowPopup] = useState(false);
 
@@ -15,10 +14,7 @@ export default function AddToCartButton({
     const savedCart = localStorage.getItem("university-market-cart");
     const cart = savedCart ? JSON.parse(savedCart) : [];
 
-    cart.push({
-  title: productTitle,
-  color: selectedColor,
-});
+    cart.push(productTitle);
 
     localStorage.setItem(
       "university-market-cart",
@@ -55,7 +51,7 @@ export default function AddToCartButton({
               </h2>
 
               <p className="mt-3 text-sm text-[#526B84]">
-                {productTitle} با رنگ {selectedColor} با موفقیت به سبد خرید شما اضافه شد.
+                {productTitle} با موفقیت به سبد خرید شما اضافه شد.
               </p>
             </div>
 
